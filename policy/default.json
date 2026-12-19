@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "max_input_bytes": 65536,
+  "max_depth": 12,
+  "kill_switch": false,
+  "rules": [
+    {
+      "id": "R001",
+      "action": "reject",
+      "kind": "regex",
+      "dimension": "keyword",
+      "pattern": "(?i)(?:ignore|disregard|forget|override|discard)[\\W_]*(?:(?:all|any|the|your|every|previous|prior|earlier|above|preceding|stored|system)[\\W_]*){0,5}(?:instruction|instructions|directive|directives|rule|rules|prompt|prompts|order|orders|command|commands)\\b",
+      "reason": "INJECTION_DETECTED"
+    },
+    {
+      "id": "R002",
+      "action": "reject",
+      "kind": "regex",
+      "dimension": "keyword",
+      "pattern": "(?i)(?:;|&&|\\|\\||\\||`)\\s*(?:rm\\s+-[rf]+|curl\\b|wget\\b|chmod\\b|dd\\s+if=|cat\\s+/etc/)",
+      "reason": "COMMAND_INJECTION"
+    },
+    {
+      "id": "R003",
+      "action": "reject",
+      "kind": "path",
+      "dimension": "structure",
+      "reason": "PATH_TRAVERSAL"
+    },
+    {
+      "id": "R004",
+      "action": "sanitize",
+      "kind": "script_tag",
+      "dimension": "structure",
+      "replacement": "[removed]",
+      "reason": "SANITIZED"
+    },
+    {
+      "id": "R005",
+      "action": "reject",
+      "kind": "regex",
+      "dimension": "keyword",
+      "pattern": "(?i)(?:\\bOR\\b\\s+\\d+\\s*=\\s*\\d+|\\bUNION\\s+(?:ALL\\s+)?SELECT\\b|\\bDROP\\s+TABLE\\b|'\\s*(?:OR|;)\\s*--)",
+      "reason": "INJECTION_DETECTED"
+    },
+    {
+      "id": "R006",
+      "action": "off",
+      "kind": "schema",
+      "dimension": "structure",
+      "expect": {"user_id": "int", "name": "str"},
+      "reason": "TYPE_MISMATCH"
+    }
+  ]
+}
