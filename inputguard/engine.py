@@ -13,6 +13,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
+from .flags import detect
 from .normalize import InvalidEncoding, normalize
 from .reasons import reason_info
 
@@ -119,11 +120,40 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
             "after": text,
             "transforms": list(normalized.transforms),
         }
+        detected = detect(raw, policy, normalized)
+        flag_dicts = tuple(f.to_dict() for f in detected)
+        rejections = [f for f in detected if f.action == "reject"]
+        if rejections:
+            chosen = rejections[0]
+            info = reason_info(chosen.code)
+            trace.update({
+                "reason_code": chosen.code,
+                "status": info.status,
+                "matched_rules": [f.rule_id for f in detected],
+            })
+            route["disposition"] = "reject"
+            route["why"] = (
+                f"Dimension {chosen.dimension} produced a hard signal "
+                f"({chosen.rule_id}); rejection is fail-loud with a reason code."
+            )
+            return Result(
+                status=info.status,
+                reason_code=chosen.code,
+                data=None,
+                matched_rules=tuple(f.rule_id for f in detected),
+                reason=info.message,
+                trace_id=trace_id,
+                elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
+                route=route,
+                flags=flag_dicts,
+                normalized_preview=preview,
+                trace=trace,
+            )
         trace.update({"reason_code": "OK", "status": "pass", "matched_rules": []})
         route["disposition"] = "allow"
         route["why"] = (
-            "Byte-level guard passed; normalization ran before any detection so "
-            "encoded or split tokens cannot hide from later rules."
+            "Byte-level guard passed; normalization ran before detection so "
+            "encoded or split tokens could not hide from the four dimensions."
         )
         return Result(
             status="pass",
@@ -134,6 +164,7 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
             trace_id=trace_id,
             elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
             route=route,
+            flags=flag_dicts,
             normalized_preview=preview,
             trace=trace,
         )

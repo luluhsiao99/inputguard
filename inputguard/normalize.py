@@ -14,6 +14,16 @@ import unicodedata
 from dataclasses import dataclass
 from urllib.parse import unquote
 
+# NFKC does not fold look-alike letters from other scripts, so a short explicit
+# map closes the "cyrillic i" class of evasions without a runtime dependency.
+HOMOGLYPHS = str.maketrans({
+    "\u0456": "i", "\u0451": "e", "\u0430": "a", "\u0435": "e",
+    "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0443": "y",
+    "\u0445": "x", "\u0458": "j", "\u04bb": "h", "\u03bf": "o",
+    "\u03b5": "e", "\u03b1": "a", "\u03c1": "p", "\u03ba": "k",
+    "\u03c4": "t", "\u03bd": "v", "\u2007": " ", "\u00a0": " ",
+})
+
 ZERO_WIDTH_CODEPOINTS = {
     "\u200b", "\u200c", "\u200d", "\u200e", "\u200f",
     "\u2060", "\u2061", "\u2062", "\u2063", "\u2064",
@@ -93,7 +103,7 @@ def normalize(raw: bytes, policy: dict | None = None) -> Normalized:
     if zero_width:
         transforms.append("zero_width_removed")
     text = stripped
-    folded = nfkc(text)
+    folded = nfkc(text).translate(HOMOGLYPHS)
     confusable = folded != text
     if confusable:
         transforms.append("nfkc_folded")
