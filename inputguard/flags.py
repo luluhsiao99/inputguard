@@ -195,8 +195,9 @@ def _encoding_flags(normalized: Normalized, flags: list[Flag]) -> None:
     if normalized.encoding_depth_exceeded:
         flags.append(Flag("DOUBLE_ENCODED", "BUILTIN_ENCODING_DEPTH", "encoding", "encoding depth exceeded", "reject"))
         return
-    strong = any(f.action == "reject" for f in flags)
-    if strong:
+    # A concrete rule already explains the case; adding a generic encoding code
+    # would mislabel e.g. an entity-encoded script tag as DOUBLE_ENCODED.
+    if flags:
         return
     if normalized.zero_width_removed:
         flags.append(Flag("ZERO_WIDTH", "BUILTIN_ZERO_WIDTH", "encoding", "zero-width characters removed", "reject"))

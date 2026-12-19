@@ -1,8 +1,8 @@
 """Top-level orchestration.
 
 The engine owns no I/O: callers pass bytes and a policy mapping and receive a
-Result. This keeps the library pure and makes the CLI a thin adapter, which is
-why detection code never has to know about files or exit codes.
+Result. Keeping decode, detect, route, decide, sanitize and trace as separate
+steps makes each stage testable on its own and keeps the CLI a thin adapter.
 """
 
 from __future__ import annotations
@@ -15,16 +15,18 @@ from typing import Any, Mapping
 
 from .flags import detect
 from .normalize import InvalidEncoding, normalize
+from .policy import BadPolicy, Decision, evaluate, is_active, validate_policy
 from .reasons import reason_info
+from .router import route_input
+from .sanitize import apply as apply_sanitize
 
 DEFAULT_MAX_BYTES = 65536
 
 
 @dataclass(frozen=True)
 class Result:
-    """Structured verdict. `trace` travels with the verdict so one CLI call
-    produces both halves of the contract and cannot show a verdict whose
-    receipt came from a different execution."""
+    """Structured verdict; `trace` travels with it so one CLI call cannot show
+    a verdict beside a receipt produced by a different execution."""
 
     status: str
     reason_code: str
@@ -63,136 +65,148 @@ def _initial_trace(trace_id: str, raw: bytes, started: float) -> dict[str, Any]:
     }
 
 
-def _basic_guard(raw: bytes, policy: Mapping[str, Any]) -> tuple[str, tuple[str, ...]] | None:
+def _basic_guard(raw: bytes, policy: Mapping[str, Any]) -> tuple[str, tuple[str, ...], str] | None:
     """Byte-level checks that must precede decoding.
 
-    Why before normalization: an over-size or invalid-UTF-8 payload can make
-    decoding expensive or lossy, and a null byte must never reach a parser.
+    Why first: an over-size or invalid-UTF-8 payload can make decoding costly
+    or lossy, and a null byte must never reach a JSON parser.
     """
     limit = policy.get("max_input_bytes", DEFAULT_MAX_BYTES)
     if not isinstance(limit, int) or isinstance(limit, bool) or limit <= 0:
         limit = DEFAULT_MAX_BYTES
     if len(raw) == 0:
-        return "EMPTY_INPUT", ("BUILTIN_EMPTY",)
+        return "EMPTY_INPUT", ("BUILTIN_EMPTY",), "empty"
     if len(raw) > limit:
-        return "OVERSIZE", ("BUILTIN_OVERSIZE",)
+        return "OVERSIZE", ("BUILTIN_OVERSIZE",), "oversize"
     try:
         raw.decode("utf-8")
     except UnicodeDecodeError:
-        return "INVALID_UTF8", ("BUILTIN_INVALID_UTF8",)
+        return "INVALID_UTF8", ("BUILTIN_INVALID_UTF8",), "invalid_utf8"
     if b"\x00" in raw:
-        return "MALFORMED_JSON", ("BUILTIN_NULL_BYTE",)
+        return "MALFORMED_JSON", ("BUILTIN_NULL_BYTE",), "null_byte"
     return None
 
 
+def _finish(
+    *,
+    decision: Decision,
+    trace_id: str,
+    trace: dict[str, Any],
+    started: float,
+    route: dict[str, Any],
+    flags: tuple[dict[str, Any], ...],
+    preview: dict[str, Any],
+    data: Any,
+    reason: str | None = None,
+) -> Result:
+    """Single construction point so every path (including failure) gets a trace."""
+    info = reason_info(decision.reason_code)
+    trace.update({
+        "status": decision.status,
+        "reason_code": decision.reason_code,
+        "matched_rules": list(decision.matched_rules),
+        "route": route,
+        "flags": list(flags),
+        "normalized_preview": preview,
+        "elapsed_ms": round((time.perf_counter() - started) * 1000, 3),
+    })
+    return Result(
+        status=decision.status,
+        reason_code=decision.reason_code,
+        data=data,
+        matched_rules=decision.matched_rules,
+        reason=reason or info.message,
+        trace_id=trace_id,
+        elapsed_ms=trace["elapsed_ms"],
+        route=route,
+        flags=flags,
+        normalized_preview=preview,
+        trace=trace,
+    )
+
+
 def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
-    """Validate raw bytes; never raise for bad input, never return a silent pass."""
+    """Validate raw bytes; never raise on bad input, never return a silent pass."""
     started = time.perf_counter()
     trace_id = "tr_" + uuid.uuid4().hex[:8]
     trace = _initial_trace(trace_id, raw, started)
-    route: dict[str, Any] = {
-        "dimensions": ["structure"],
-        "disposition": "reject",
-        "why": "Byte-level guard runs first so empty, huge and invalid payloads are refused before decoding.",
-        "signals": {},
-    }
+    empty_flags: tuple[dict[str, Any], ...] = ()
+    empty_preview: dict[str, Any] = {}
     try:
-        guard = _basic_guard(raw, policy)
-        if guard is not None:
-            code, rules = guard
-            info = reason_info(code)
-            trace.update({"reason_code": code, "status": info.status, "matched_rules": list(rules)})
-            return Result(
-                status=info.status,
-                reason_code=code,
-                data=None,
-                matched_rules=rules,
-                reason=info.message,
-                trace_id=trace_id,
-                elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
-                route=route,
-                trace=trace,
-            )
+        validate_policy(policy)
+    except BadPolicy as exc:
+        return _finish(
+            decision=Decision("rejected", "BAD_POLICY", ("BUILTIN_BAD_POLICY",), ()),
+            trace_id=trace_id, trace=trace, started=started,
+            route={"dimensions": ["structure"], "disposition": "reject",
+                   "why": f"Policy failed startup validation: {exc}", "signals": {}},
+            flags=empty_flags, preview=empty_preview, data=None,
+            reason=f"{reason_info('BAD_POLICY').message} ({exc})",
+        )
+
+    guard = _basic_guard(raw, policy)
+    if guard is not None:
+        code, rules, signal = guard
+        return _finish(
+            decision=Decision("rejected", code, rules, ()),
+            trace_id=trace_id, trace=trace, started=started,
+            route={"dimensions": ["structure"], "disposition": "reject",
+                   "why": f"Byte-level check found {signal}; refuse before decoding.",
+                   "signals": {"byte_signal": signal}},
+            flags=empty_flags, preview=empty_preview, data=None,
+        )
+
+    if is_active(policy):
+        return _finish(
+            decision=Decision("rejected", "KILL_SWITCH_ACTIVE", ("BUILTIN_KILL_SWITCH",), ()),
+            trace_id=trace_id, trace=trace, started=started,
+            route={"dimensions": ["structure"], "disposition": "reject",
+                   "why": "kill_switch=true stops every input before inspection.",
+                   "signals": {"kill_switch": True}},
+            flags=empty_flags, preview=empty_preview, data=None,
+        )
+
+    try:
+        if not isinstance(raw, bytes):
+            raise TypeError("raw input must be bytes")
         normalized = normalize(raw, policy)
-        text = normalized.text
-        preview = {
-            "before": raw.decode("utf-8"),
-            "after": text,
-            "transforms": list(normalized.transforms),
-        }
         detected = detect(raw, policy, normalized)
         flag_dicts = tuple(f.to_dict() for f in detected)
-        rejections = [f for f in detected if f.action == "reject"]
-        if rejections:
-            chosen = rejections[0]
-            info = reason_info(chosen.code)
-            trace.update({
-                "reason_code": chosen.code,
-                "status": info.status,
-                "matched_rules": [f.rule_id for f in detected],
-            })
-            route["disposition"] = "reject"
-            route["why"] = (
-                f"Dimension {chosen.dimension} produced a hard signal "
-                f"({chosen.rule_id}); rejection is fail-loud with a reason code."
-            )
-            return Result(
-                status=info.status,
-                reason_code=chosen.code,
-                data=None,
-                matched_rules=tuple(f.rule_id for f in detected),
-                reason=info.message,
-                trace_id=trace_id,
-                elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
-                route=route,
-                flags=flag_dicts,
-                normalized_preview=preview,
-                trace=trace,
-            )
-        trace.update({"reason_code": "OK", "status": "pass", "matched_rules": []})
-        route["disposition"] = "allow"
-        route["why"] = (
-            "Byte-level guard passed; normalization ran before detection so "
-            "encoded or split tokens could not hide from the four dimensions."
-        )
-        return Result(
-            status="pass",
-            reason_code="OK",
-            data=text,
-            matched_rules=(),
-            reason=reason_info("OK").message,
-            trace_id=trace_id,
-            elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
-            route=route,
-            flags=flag_dicts,
-            normalized_preview=preview,
-            trace=trace,
+        route = route_input(raw, normalized, detected, policy).to_dict()
+        decision = evaluate(detected, policy)
+        preview = {
+            "before": raw.decode("utf-8"),
+            "after": normalized.text,
+            "transforms": list(normalized.transforms),
+        }
+        data: Any = None
+        reason: str | None = None
+        if decision.status == "sanitized":
+            cleaned, changed = apply_sanitize(normalized.text, list(decision.sanitize_flags), policy)
+            preview["after"] = cleaned
+            preview["substitutions"] = changed
+            data = cleaned
+            reason = f"Unsafe fragment removed by {', '.join(decision.matched_rules)}."
+        elif decision.status == "pass":
+            data = normalized.text
+        return _finish(
+            decision=decision, trace_id=trace_id, trace=trace, started=started,
+            route=route, flags=flag_dicts, preview=preview, data=data, reason=reason,
         )
     except InvalidEncoding:
-        info = reason_info("INVALID_UTF8")
-        trace.update({"reason_code": "INVALID_UTF8", "status": info.status})
-        return Result(
-            status=info.status,
-            reason_code="INVALID_UTF8",
-            data=None,
-            matched_rules=("BUILTIN_INVALID_UTF8",),
-            reason=info.message,
-            trace_id=trace_id,
-            elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
-            route=route,
-            trace=trace,
+        return _finish(
+            decision=Decision("rejected", "INVALID_UTF8", ("BUILTIN_INVALID_UTF8",), ()),
+            trace_id=trace_id, trace=trace, started=started,
+            route={"dimensions": ["structure"], "disposition": "reject",
+                   "why": "Strict UTF-8 decoding failed.", "signals": {}},
+            flags=empty_flags, preview=empty_preview, data=None,
         )
-    except Exception:  # noqa: BLE001 - a hostile input must never crash the process
-        info = reason_info("INTERNAL_ERROR")
-        trace.update({"reason_code": "INTERNAL_ERROR", "status": info.status})
-        return Result(
-            status=info.status,
-            reason_code="INTERNAL_ERROR",
-            data=None,
-            matched_rules=("BUILTIN_INTERNAL_ERROR",),
-            reason=info.message,
-            trace_id=trace_id,
-            elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
-            route=route,
-            trace=trace,
+    except Exception as exc:  # noqa: BLE001 - hostile input must never crash the process
+        trace["internal_error_type"] = type(exc).__name__
+        return _finish(
+            decision=Decision("rejected", "INTERNAL_ERROR", ("BUILTIN_INTERNAL_ERROR",), ()),
+            trace_id=trace_id, trace=trace, started=started,
+            route={"dimensions": ["structure"], "disposition": "reject",
+                   "why": "Unexpected failure; input is refused rather than passed.", "signals": {}},
+            flags=empty_flags, preview=empty_preview, data=None,
         )
