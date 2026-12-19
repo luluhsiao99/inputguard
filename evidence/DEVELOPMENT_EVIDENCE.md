@@ -96,6 +96,14 @@ fail-loud reasons, deterministic self-routing with recorded rationale) is
 presented as supporting evidence for that sentence, not as an official
 sub-criterion. Freestyle's "Originality of the idea" is not claimed.
 
+## Clean-checkout verification (after push)
+
+Cloned the public `main` branch at `c5bdfea` into a fresh directory and ran:
+`python -m pytest -q` → exit 0; `python -m inputguard tests/trap-pack/03_shell_rm.txt
+--policy policy/default.json` → exit 2 (`COMMAND_INJECTION`);
+`python tests/trap-pack/run_trap_pack.py` → `12/12 matched`. No local-only file
+was needed, so the judge path works from the public repo alone.
+
 ## Honest notes
 
 - The `0678661` trace commit initially missed a keyword argument; verification
