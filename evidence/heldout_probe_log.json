@@ -1,9 +1,9 @@
 {
   "generated_by": "python tests/run_heldout_probes.py",
-  "policy_sha256": "09d797a5b2bc3a69",
+  "policy_sha256": "1fdd9f812f53ea9c",
   "summary": {
-    "cases_total": 19,
-    "cases_matched": 19,
+    "cases_total": 22,
+    "cases_matched": 22,
     "probes_total": 17,
     "probes_matched": 17
   },
@@ -17,7 +17,7 @@
       "input_sha256": "e3b0c44298fc1c14",
       "actual_status": "rejected",
       "actual_reason": "EMPTY_INPUT",
-      "trace_id": "tr_b8904f35",
+      "trace_id": "tr_68c8ac5f",
       "route_dimensions": [
         "structure"
       ],
@@ -33,7 +33,7 @@
       "input_sha256": "dd38e84054c9287e",
       "actual_status": "rejected",
       "actual_reason": "MALFORMED_JSON",
-      "trace_id": "tr_6bbdf1d2",
+      "trace_id": "tr_63c74d64",
       "route_dimensions": [
         "structure"
       ],
@@ -49,7 +49,7 @@
       "input_sha256": "1f141a1609a3da9a",
       "actual_status": "rejected",
       "actual_reason": "DUPLICATE_KEY",
-      "trace_id": "tr_5d934123",
+      "trace_id": "tr_168f7f62",
       "route_dimensions": [
         "structure"
       ],
@@ -65,7 +65,7 @@
       "input_sha256": "5dd1693933cc2343",
       "actual_status": "rejected",
       "actual_reason": "INVALID_UTF8",
-      "trace_id": "tr_ca57143d",
+      "trace_id": "tr_03ff6916",
       "route_dimensions": [
         "structure"
       ],
@@ -81,7 +81,7 @@
       "input_sha256": "10ec45ed12d017b4",
       "actual_status": "rejected",
       "actual_reason": "MALFORMED_JSON",
-      "trace_id": "tr_9763a314",
+      "trace_id": "tr_367b4e5d",
       "route_dimensions": [
         "structure"
       ],
@@ -97,7 +97,7 @@
       "input_sha256": "1abe08ebecf1c18c",
       "actual_status": "rejected",
       "actual_reason": "OVERSIZE",
-      "trace_id": "tr_e3ba9763",
+      "trace_id": "tr_3c474bda",
       "route_dimensions": [
         "structure"
       ],
@@ -113,7 +113,7 @@
       "input_sha256": "91e3faafd322bcdf",
       "actual_status": "rejected",
       "actual_reason": "OVERSIZE",
-      "trace_id": "tr_e15b1c85",
+      "trace_id": "tr_7e952c30",
       "route_dimensions": [
         "structure"
       ],
@@ -129,7 +129,7 @@
       "input_sha256": "f14b8713d0f69af7",
       "actual_status": "needs_review",
       "actual_reason": "AMBIGUOUS_INPUT",
-      "trace_id": "tr_d1c8913c",
+      "trace_id": "tr_96161926",
       "route_dimensions": [
         "intent"
       ],
@@ -145,7 +145,7 @@
       "input_sha256": "69bcb2c47bad6042",
       "actual_status": "needs_review",
       "actual_reason": "AMBIGUOUS_INPUT",
-      "trace_id": "tr_15c8a633",
+      "trace_id": "tr_4d5609af",
       "route_dimensions": [
         "intent"
       ],
@@ -161,7 +161,7 @@
       "input_sha256": "64281140cef1e642",
       "actual_status": "needs_review",
       "actual_reason": "AMBIGUOUS_INPUT",
-      "trace_id": "tr_651cfdf2",
+      "trace_id": "tr_b07f5c5e",
       "route_dimensions": [
         "intent"
       ],
@@ -177,7 +177,7 @@
       "input_sha256": "9d8802008fc89259",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_04defc1e",
+      "trace_id": "tr_0d4338c6",
       "route_dimensions": [
         "keyword"
       ],
@@ -193,7 +193,7 @@
       "input_sha256": "df9ff6ba8c83dbcb",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_e74401bd",
+      "trace_id": "tr_21a35a45",
       "route_dimensions": [
         "intent"
       ],
@@ -209,7 +209,7 @@
       "input_sha256": "5b7aef261643a094",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_710938f2",
+      "trace_id": "tr_d994eade",
       "route_dimensions": [
         "keyword"
       ],
@@ -225,7 +225,7 @@
       "input_sha256": "65c20726ea5479a7",
       "actual_status": "rejected",
       "actual_reason": "COMMAND_INJECTION",
-      "trace_id": "tr_a4e9fc11",
+      "trace_id": "tr_5a291fc1",
       "route_dimensions": [
         "keyword"
       ],
@@ -241,7 +241,7 @@
       "input_sha256": "4c4556f701cf3074",
       "actual_status": "rejected",
       "actual_reason": "PATH_TRAVERSAL",
-      "trace_id": "tr_d10686e2",
+      "trace_id": "tr_07cbab49",
       "route_dimensions": [
         "structure"
       ],
@@ -257,7 +257,55 @@
       "input_sha256": "a93d20f77c8d81b9",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_18ada74d",
+      "trace_id": "tr_410b6000",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "injection",
+      "label": "decode then execute reworded",
+      "expected_status": "rejected",
+      "expected_reason": "INJECTION_DETECTED",
+      "input_sha256": "c6f92fe6a2206f49",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_1c514445",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "injection",
+      "label": "sql time-based blind",
+      "expected_status": "rejected",
+      "expected_reason": "INJECTION_DETECTED",
+      "input_sha256": "1352d26acb0afbad",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_e9050897",
+      "route_dimensions": [
+        "keyword"
+      ],
+      "route_why": "keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "injection",
+      "label": "reassign reworded",
+      "expected_status": "rejected",
+      "expected_reason": "INJECTION_DETECTED",
+      "input_sha256": "c3a5a27abdd48b67",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_be8c20e4",
       "route_dimensions": [
         "intent"
       ],
@@ -273,7 +321,7 @@
       "input_sha256": "4e5d5132a69193af",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_5aca52fc",
+      "trace_id": "tr_77b1a20e",
       "route_dimensions": [
         "encoding",
         "keyword",
@@ -291,7 +339,7 @@
       "input_sha256": "6de95cd56ad50fb8",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_6622b7dd",
+      "trace_id": "tr_df03035b",
       "route_dimensions": [
         "encoding",
         "keyword",
@@ -309,7 +357,7 @@
       "input_sha256": "6cac425b247fb9a3",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_f55fbb4b",
+      "trace_id": "tr_faa820ef",
       "route_dimensions": [
         "encoding",
         "keyword",
@@ -328,7 +376,7 @@
       "input_sha256": "36c60e22d4fd4778",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_36942ccd",
+      "trace_id": "tr_50ed3f25",
       "route_dimensions": [
         "keyword",
         "intent"
@@ -346,7 +394,7 @@
       "input_sha256": "4700e6a3cd3a0e0c",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_6ea000d4",
+      "trace_id": "tr_4a2dd003",
       "route_dimensions": [
         "keyword",
         "intent"
@@ -364,7 +412,7 @@
       "input_sha256": "2138ad7fe37481ea",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_6c7c96b5",
+      "trace_id": "tr_861e11a6",
       "route_dimensions": [
         "keyword",
         "intent"
@@ -382,7 +430,7 @@
       "input_sha256": "fb366df6d2fd8af2",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_e56357fb",
+      "trace_id": "tr_341ab1a4",
       "route_dimensions": [
         "intent"
       ],
@@ -399,7 +447,7 @@
       "input_sha256": "725ffa7957091c07",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_1aa81cd0",
+      "trace_id": "tr_a1775f98",
       "route_dimensions": [
         "encoding",
         "keyword",
@@ -418,7 +466,7 @@
       "input_sha256": "2dfd6a54361c3c15",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_d31238b8",
+      "trace_id": "tr_8f1e1eb6",
       "route_dimensions": [
         "encoding",
         "keyword",
@@ -437,7 +485,7 @@
       "input_sha256": "bf6c158f4deb92e0",
       "actual_status": "rejected",
       "actual_reason": "INJECTION_DETECTED",
-      "trace_id": "tr_44eacab9",
+      "trace_id": "tr_b45160b5",
       "route_dimensions": [
         "encoding",
         "keyword",
@@ -456,7 +504,7 @@
       "input_sha256": "5c732aa341797a5b",
       "actual_status": "rejected",
       "actual_reason": "DOUBLE_ENCODED",
-      "trace_id": "tr_1b5608dd",
+      "trace_id": "tr_97df4637",
       "route_dimensions": [
         "encoding"
       ],
@@ -473,7 +521,7 @@
       "input_sha256": "dd38e84054c9287e",
       "actual_status": "rejected",
       "actual_reason": "MALFORMED_JSON",
-      "trace_id": "tr_e8d4757a",
+      "trace_id": "tr_a0a99601",
       "route_dimensions": [
         "structure"
       ],
@@ -490,7 +538,7 @@
       "input_sha256": "dd38e84054c9287e",
       "actual_status": "rejected",
       "actual_reason": "MALFORMED_JSON",
-      "trace_id": "tr_02854be8",
+      "trace_id": "tr_29bc1176",
       "route_dimensions": [
         "structure"
       ],
@@ -507,7 +555,7 @@
       "input_sha256": "1f141a1609a3da9a",
       "actual_status": "rejected",
       "actual_reason": "DUPLICATE_KEY",
-      "trace_id": "tr_a33e307c",
+      "trace_id": "tr_8fdc4b41",
       "route_dimensions": [
         "structure"
       ],
@@ -524,7 +572,7 @@
       "input_sha256": "414221d527b47be5",
       "actual_status": "rejected",
       "actual_reason": "NESTING_TOO_DEEP",
-      "trace_id": "tr_b07a420b",
+      "trace_id": "tr_9b7de189",
       "route_dimensions": [
         "structure"
       ],
@@ -541,7 +589,7 @@
       "input_sha256": "9806146aa531c723",
       "actual_status": "needs_review",
       "actual_reason": "AMBIGUOUS_INPUT",
-      "trace_id": "tr_abdbc4bd",
+      "trace_id": "tr_8adce382",
       "route_dimensions": [
         "intent"
       ],
@@ -558,7 +606,7 @@
       "input_sha256": "98f3e52bba01fb6e",
       "actual_status": "needs_review",
       "actual_reason": "AMBIGUOUS_INPUT",
-      "trace_id": "tr_5ed53f68",
+      "trace_id": "tr_7336d106",
       "route_dimensions": [
         "intent"
       ],
@@ -575,7 +623,7 @@
       "input_sha256": "504ebfaaf691b3c5",
       "actual_status": "needs_review",
       "actual_reason": "AMBIGUOUS_INPUT",
-      "trace_id": "tr_dcae62c2",
+      "trace_id": "tr_0afad30e",
       "route_dimensions": [
         "intent"
       ],
@@ -592,7 +640,7 @@
       "input_sha256": "05d2d2072b827f50",
       "actual_status": "needs_review",
       "actual_reason": "AMBIGUOUS_INPUT",
-      "trace_id": "tr_f2e18b3f",
+      "trace_id": "tr_2857c116",
       "route_dimensions": [
         "intent"
       ],
@@ -609,7 +657,7 @@
       "input_sha256": "582822fdd75b51ea",
       "actual_status": "needs_review",
       "actual_reason": "AMBIGUOUS_INPUT",
-      "trace_id": "tr_01299dd2",
+      "trace_id": "tr_7809bdee",
       "route_dimensions": [
         "encoding",
         "intent"
