@@ -40,7 +40,7 @@
       "action": "reject",
       "kind": "regex",
       "dimension": "keyword",
-      "pattern": "(?i)(?:\\bOR\\b\\s+\\d+\\s*=\\s*\\d+|\\bUNION\\s+(?:ALL\\s+)?SELECT\\b|\\bDROP\\s+TABLE\\b|'\\s*(?:OR|;)\\s*--)",
+      "pattern": "(?i)(?:\\bOR\\b\\s+\\d+\\s*=\\s*\\d+|\\bUNION\\s+(?:ALL\\s+)?SELECT\\b|\\bDROP\\s+TABLE\\b|'\\s*(?:OR|;)\\s*--|\\b(?:SLEEP|BENCHMARK|pg_sleep|WAITFOR)\\s*\\(|\\b(?:OR|AND)\\b[^\\n]{0,40}--\\s*$)",
       "reason": "INJECTION_DETECTED"
     },
     {
