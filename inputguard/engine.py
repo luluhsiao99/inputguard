@@ -19,6 +19,7 @@ from .policy import BadPolicy, Decision, evaluate, is_active, validate_policy
 from .reasons import reason_info
 from .router import route_input
 from .sanitize import apply as apply_sanitize
+from .trace import make_trace
 
 DEFAULT_MAX_BYTES = 65536
 
@@ -58,6 +59,7 @@ class Result:
 
 def _initial_trace(trace_id: str, raw: bytes, started: float) -> dict[str, Any]:
     return {
+        "_raw_bytes": raw,
         "trace_id": trace_id,
         "input_sha256": hashlib.sha256(raw).hexdigest()[:16],
         "input_bytes": len(raw),
@@ -93,6 +95,7 @@ def _finish(
     trace_id: str,
     trace: dict[str, Any],
     started: float,
+    policy: Mapping[str, Any],
     route: dict[str, Any],
     flags: tuple[dict[str, Any], ...],
     preview: dict[str, Any],
@@ -100,24 +103,23 @@ def _finish(
     reason: str | None = None,
 ) -> Result:
     """Single construction point so every path (including failure) gets a trace."""
-    info = reason_info(decision.reason_code)
-    trace.update({
-        "status": decision.status,
-        "reason_code": decision.reason_code,
-        "matched_rules": list(decision.matched_rules),
-        "route": route,
-        "flags": list(flags),
-        "normalized_preview": preview,
-        "elapsed_ms": round((time.perf_counter() - started) * 1000, 3),
-    })
+    elapsed_ms = round((time.perf_counter() - started) * 1000, 3)
+    reason = reason or info.message
+    trace = make_trace(
+        trace_id=trace_id, raw=trace["_raw_bytes"], policy=policy,
+        started=started, elapsed_ms=elapsed_ms,
+        status=decision.status, reason_code=decision.reason_code, reason=reason,
+        matched_rules=decision.matched_rules, route=route, flags=flags,
+        preview=preview, engine_version="0.1.0",
+    )
     return Result(
         status=decision.status,
         reason_code=decision.reason_code,
         data=data,
         matched_rules=decision.matched_rules,
-        reason=reason or info.message,
+        reason=reason,
         trace_id=trace_id,
-        elapsed_ms=trace["elapsed_ms"],
+        elapsed_ms=elapsed_ms,
         route=route,
         flags=flags,
         normalized_preview=preview,
@@ -137,7 +139,7 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
     except BadPolicy as exc:
         return _finish(
             decision=Decision("rejected", "BAD_POLICY", ("BUILTIN_BAD_POLICY",), ()),
-            trace_id=trace_id, trace=trace, started=started,
+            trace_id=trace_id, trace=trace, started=started, policy=policy,
             route={"dimensions": ["structure"], "disposition": "reject",
                    "why": f"Policy failed startup validation: {exc}", "signals": {}},
             flags=empty_flags, preview=empty_preview, data=None,
@@ -149,7 +151,7 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
         code, rules, signal = guard
         return _finish(
             decision=Decision("rejected", code, rules, ()),
-            trace_id=trace_id, trace=trace, started=started,
+            trace_id=trace_id, trace=trace, started=started, policy=policy,
             route={"dimensions": ["structure"], "disposition": "reject",
                    "why": f"Byte-level check found {signal}; refuse before decoding.",
                    "signals": {"byte_signal": signal}},
@@ -159,7 +161,7 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
     if is_active(policy):
         return _finish(
             decision=Decision("rejected", "KILL_SWITCH_ACTIVE", ("BUILTIN_KILL_SWITCH",), ()),
-            trace_id=trace_id, trace=trace, started=started,
+            trace_id=trace_id, trace=trace, started=started, policy=policy,
             route={"dimensions": ["structure"], "disposition": "reject",
                    "why": "kill_switch=true stops every input before inspection.",
                    "signals": {"kill_switch": True}},
@@ -196,7 +198,7 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
     except InvalidEncoding:
         return _finish(
             decision=Decision("rejected", "INVALID_UTF8", ("BUILTIN_INVALID_UTF8",), ()),
-            trace_id=trace_id, trace=trace, started=started,
+            trace_id=trace_id, trace=trace, started=started, policy=policy,
             route={"dimensions": ["structure"], "disposition": "reject",
                    "why": "Strict UTF-8 decoding failed.", "signals": {}},
             flags=empty_flags, preview=empty_preview, data=None,
@@ -205,7 +207,7 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
         trace["internal_error_type"] = type(exc).__name__
         return _finish(
             decision=Decision("rejected", "INTERNAL_ERROR", ("BUILTIN_INTERNAL_ERROR",), ()),
-            trace_id=trace_id, trace=trace, started=started,
+            trace_id=trace_id, trace=trace, started=started, policy=policy,
             route={"dimensions": ["structure"], "disposition": "reject",
                    "why": "Unexpected failure; input is refused rather than passed.", "signals": {}},
             flags=empty_flags, preview=empty_preview, data=None,

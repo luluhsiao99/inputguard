@@ -10,6 +10,7 @@ from typing import Sequence
 
 from .engine import run
 from .reasons import exit_code_for, reason_info
+from .trace import write_trace_line
 
 
 def _emit(payload: dict, code: int) -> int:
@@ -45,8 +46,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     result = run(raw, policy)
     if args.trace:
         try:
-            with Path(args.trace).open("a", encoding="utf-8") as handle:
-                handle.write(json.dumps(result.trace, ensure_ascii=False) + "\n")
+            write_trace_line(result.trace, args.trace)
         except OSError:
             # A trace write failure must not turn a valid verdict into a crash,
             # but it must be visible in the verdict rather than silently lost.
