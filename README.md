@@ -132,9 +132,12 @@ passed, crashed on, or quietly cleaned. Sanitization is always reported as
 `sanitized` with the rule id. `evidence/heldout_probe_log.json` records actual
 verdicts from real runs; `evidence/DEVELOPMENT_EVIDENCE.md` records the staged
 commits and the probe rounds, including the switch from keyword probing to
-encoding/structure/intent dimensions. Rollback touches only files in this
-repository, and the CLI is a short-lived process that can be interrupted
-without leaving background work.
+encoding/structure/intent dimensions. Input safety: the validator only reads
+the input file (`Path(...).read_bytes()`) and never writes, moves or deletes
+it; the sole write is the trace line to the path the caller explicitly passes
+via `--trace`. There is no in-place mutation to roll back and no background
+worker to leave behind — the CLI is a short-lived process that exits after one
+verdict, so interrupting it cannot leave residual background work.
 
 ## AI tools used (R7)
 
