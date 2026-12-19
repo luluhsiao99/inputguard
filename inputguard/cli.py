@@ -15,11 +15,25 @@ from .trace import write_trace_line
 
 def _emit(payload: dict, code: int) -> int:
     print(json.dumps(payload, ensure_ascii=False, indent=2))
+    if code >= 2 and payload.get("reason"):
+        # Human-readable failure on stderr: judges should not need to parse JSON
+        # to see why their input was refused.
+        print(f"REJECTED: {payload['reason']}", file=sys.stderr)
     return code
 
 
+class _UsageParser(argparse.ArgumentParser):
+    """Argument errors are usage failures (exit 1), never input rejections (2)."""
+
+    def error(self, message: str) -> None:
+        info = reason_info("USAGE_ERROR")
+        _emit({"status": info.status, "reason_code": "USAGE_ERROR", "reason": message,
+               "data": None, "matched_rules": []}, 1)
+        raise SystemExit(1)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser = _UsageParser(
         prog="inputguard",
         description="Fail-loud validation of untrusted input; prints verdict and trace as JSON.",
     )
@@ -43,7 +57,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         info = reason_info("USAGE_ERROR")
         return _emit({"status": info.status, "reason_code": "USAGE_ERROR", "reason": f"{info.message} ({exc})", "data": None, "matched_rules": []}, 1)
 
-    result = run(raw, policy)
+    try:
+        result = run(raw, policy)
+    except Exception as exc:  # noqa: BLE001 - never let a hostile input crash the CLI
+        info = reason_info("INTERNAL_ERROR")
+        return _emit({"status": info.status, "reason_code": "INTERNAL_ERROR",
+                      "reason": f"{info.message} ({type(exc).__name__})",
+                      "data": None, "matched_rules": []}, 4)
     if args.trace:
         try:
             write_trace_line(result.trace, args.trace)
