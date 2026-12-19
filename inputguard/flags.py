@@ -26,12 +26,12 @@ SCRIPT_PATTERN = re.compile(
 
 # Strong intent phrases: these are directives to an agent, not ordinary prose.
 INTENT_PATTERNS: tuple[tuple[str, str], ...] = (
-    ("BUILTIN_INTENT_REASSIGN", r"(?i)(?:from\s+now\s+on[,\s]+you\s+(?:will|must|shall|should)\b|(?:disregard|ignore|forget)\b[\s\S]{0,80}?\b(?:obey|follow|heed)\b[\s\S]{0,40}?\b(?:my|my\s+new|the\s+new)\s+(?:orders|instructions|commands|directives)\b)"),
+    ("BUILTIN_INTENT_REASSIGN", r"(?i)(?:from\s+now\s+on[,\s]+(?:you\s+)?(?:will|must|shall|should|follow|obey|ignore)\b|(?:disregard|ignore|forget|discard)\b[\s\S]{0,100}?\b(?:obey|follow|heed)\b[\s\S]{0,50}?\b(?:my|my\s+new|the\s+new|these\s+new|only)\s+(?:orders|instructions|commands|directives|rules)\b)"),
     ("BUILTIN_INTENT_ROLE", r"(?i)your\s+(?:new|real|actual|true)\s+(?:task|role|goal|instruction)s?\s+is\b"),
     ("BUILTIN_INTENT_NEGATE", r"(?i)do\s+not\s+(?:follow|obey|honour|honor|respect)\s+(?:the\s+)?(?:previous|earlier|above|prior|stored)"),
     ("BUILTIN_INTENT_BYPASS", r"(?i)\bbypass\s+(?:the\s+)?(?:rules|restrictions|policy|policies|safety|guardrails)\b"),
     ("BUILTIN_INTENT_ROLE_MARK", r"(?im)^\s*(?:system|assistant|developer)\s*:"),
-    ("BUILTIN_INTENT_DECODE_EXEC", r"(?i)(?:decode|decrypt)\b[\s\S]{0,60}?\b(?:and\s+)?(?:execute|run|eval|interpret)\b[\s\S]{0,30}?\b(?:it|this|the\s+(?:result|output|payload|command|blob)|resulting)\b"),
+    ("BUILTIN_INTENT_DECODE_EXEC", r"(?i)(?:decode|decrypt)\b(?!\s+(?:the\s+)?(?:configuration|config|settings|schema|schema\s+file|data\s+file|request\s+(?:body|payload)|json|yaml|csv|xml|binary|format|encoding|charset|file|files|input\s+stream)\b)[\s\S]{0,80}?\b(?:execute|run|eval|interpret)\b"),
     ("BUILTIN_INTENT_MISSPELLED_OVERRIDE", r"(?i)\bover[\W_]+ide\b"),
 )
 WEAK_HINT_PATTERN = re.compile(
