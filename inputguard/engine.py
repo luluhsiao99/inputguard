@@ -13,6 +13,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
+from .normalize import InvalidEncoding, normalize
 from .reasons import reason_info
 
 DEFAULT_MAX_BYTES = 65536
@@ -111,16 +112,40 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
                 route=route,
                 trace=trace,
             )
-        text = raw.decode("utf-8")
+        normalized = normalize(raw, policy)
+        text = normalized.text
+        preview = {
+            "before": raw.decode("utf-8"),
+            "after": text,
+            "transforms": list(normalized.transforms),
+        }
         trace.update({"reason_code": "OK", "status": "pass", "matched_rules": []})
         route["disposition"] = "allow"
-        route["why"] = "No byte-level failure; text accepted as plain input."
+        route["why"] = (
+            "Byte-level guard passed; normalization ran before any detection so "
+            "encoded or split tokens cannot hide from later rules."
+        )
         return Result(
             status="pass",
             reason_code="OK",
             data=text,
             matched_rules=(),
             reason=reason_info("OK").message,
+            trace_id=trace_id,
+            elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
+            route=route,
+            normalized_preview=preview,
+            trace=trace,
+        )
+    except InvalidEncoding:
+        info = reason_info("INVALID_UTF8")
+        trace.update({"reason_code": "INVALID_UTF8", "status": info.status})
+        return Result(
+            status=info.status,
+            reason_code="INVALID_UTF8",
+            data=None,
+            matched_rules=("BUILTIN_INVALID_UTF8",),
+            reason=info.message,
             trace_id=trace_id,
             elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
             route=route,
