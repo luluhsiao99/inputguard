@@ -1,0 +1,4 @@
+[benign] status=pass reason=OK rules=- route=structure trace_id=tr_93569b56
+[empty] status=rejected reason=EMPTY_INPUT rules=BUILTIN_EMPTY route=structure trace_id=tr_d67402cc
+[injection] status=rejected reason=INJECTION_DETECTED rules=R001,BUILTIN_WEAK_HINT route=keyword+intent trace_id=tr_40584c66
+[double-encoded] status=rejected reason=INJECTION_DETECTED rules=R001,BUILTIN_WEAK_HINT route=encoding+keyword+intent trace_id=tr_37b92fc0
