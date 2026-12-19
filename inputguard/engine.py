@@ -104,7 +104,7 @@ def _finish(
 ) -> Result:
     """Single construction point so every path (including failure) gets a trace."""
     elapsed_ms = round((time.perf_counter() - started) * 1000, 3)
-    reason = reason or info.message
+    reason = reason or reason_info(decision.reason_code).message
     trace = make_trace(
         trace_id=trace_id, raw=trace["_raw_bytes"], policy=policy,
         started=started, elapsed_ms=elapsed_ms,
@@ -193,6 +193,7 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
             data = normalized.text
         return _finish(
             decision=decision, trace_id=trace_id, trace=trace, started=started,
+            policy=policy,
             route=route, flags=flag_dicts, preview=preview, data=data, reason=reason,
         )
     except InvalidEncoding:
