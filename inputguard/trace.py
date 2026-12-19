@@ -32,6 +32,7 @@ def make_trace(
     flags: tuple[dict[str, Any], ...],
     preview: dict[str, Any],
     engine_version: str,
+    extra: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     import hashlib
 
@@ -53,6 +54,7 @@ def make_trace(
         "flags": list(flags),
         "normalized_preview": preview,
         "elapsed_ms": elapsed_ms,
+        **dict(extra or {}),
     }
 
 

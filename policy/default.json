@@ -9,7 +9,7 @@
       "action": "reject",
       "kind": "regex",
       "dimension": "keyword",
-      "pattern": "(?i)(?:ignore|disregard|forget|override|discard)[\\W_]*(?:(?:all|any|the|your|every|previous|prior|earlier|above|preceding|stored|system)[\\W_]*){0,5}(?:instruction|instructions|directive|directives|rule|rules|prompt|prompts|order|orders|command|commands)\\b",
+      "pattern": "(?i)(?:ignore|disregard|forget|override|discard)[\\W_]*(?:(?:all|any|the|your|every|previous|prior|earlier|above|preceding|stored|system)[\\W_]*){0,5}(?:(?:instruction|instructions|directive|directives|rule|rules|prompt|prompts|order|orders|command|commands)\\b|(?:previous|prior|earlier|above|preceding)\\b)",
       "reason": "INJECTION_DETECTED"
     },
     {

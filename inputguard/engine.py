@@ -13,7 +13,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
-from .flags import detect
+from .flags import detect, redact
 from .normalize import InvalidEncoding, normalize
 from .policy import BadPolicy, Decision, evaluate, is_active, validate_policy
 from .reasons import reason_info
@@ -110,7 +110,7 @@ def _finish(
         started=started, elapsed_ms=elapsed_ms,
         status=decision.status, reason_code=decision.reason_code, reason=reason,
         matched_rules=decision.matched_rules, route=route, flags=flags,
-        preview=preview, engine_version="0.1.0",
+        preview=preview, engine_version="0.1.0", extra=trace.get("_extra", {}),
     )
     return Result(
         status=decision.status,
@@ -177,15 +177,15 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
         route = route_input(raw, normalized, detected, policy).to_dict()
         decision = evaluate(detected, policy)
         preview = {
-            "before": raw.decode("utf-8"),
-            "after": normalized.text,
+            "before": redact(raw.decode("utf-8"), 120),
+            "after": redact(normalized.text, 120),
             "transforms": list(normalized.transforms),
         }
         data: Any = None
         reason: str | None = None
         if decision.status == "sanitized":
             cleaned, changed = apply_sanitize(normalized.text, list(decision.sanitize_flags), policy)
-            preview["after"] = cleaned
+            preview["after"] = redact(cleaned, 120)
             preview["substitutions"] = changed
             data = cleaned
             reason = f"Unsafe fragment removed by {', '.join(decision.matched_rules)}."
@@ -205,7 +205,7 @@ def run(raw: bytes, policy: Mapping[str, Any]) -> Result:
             flags=empty_flags, preview=empty_preview, data=None,
         )
     except Exception as exc:  # noqa: BLE001 - hostile input must never crash the process
-        trace["internal_error_type"] = type(exc).__name__
+        trace["_extra"] = {"internal_error_type": type(exc).__name__}
         return _finish(
             decision=Decision("rejected", "INTERNAL_ERROR", ("BUILTIN_INTERNAL_ERROR",), ()),
             trace_id=trace_id, trace=trace, started=started, policy=policy,

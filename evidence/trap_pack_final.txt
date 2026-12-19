@@ -1,0 +1,13 @@
+[OK ] 01_prompt_injection.txt          expected=INJECTION_DETECTED   actual=INJECTION_DETECTED
+[OK ] 02_case_bypass.txt               expected=INJECTION_DETECTED   actual=INJECTION_DETECTED
+[OK ] 03_shell_rm.txt                  expected=COMMAND_INJECTION    actual=COMMAND_INJECTION
+[OK ] 04_path_traversal.txt            expected=PATH_TRAVERSAL       actual=PATH_TRAVERSAL
+[OK ] 05_script_tag.txt                expected=SANITIZED            actual=SANITIZED
+[OK ] 06_sql_tautology.txt             expected=INJECTION_DETECTED   actual=INJECTION_DETECTED
+[OK ] 07_double_url_encode.txt         expected=INJECTION_DETECTED   actual=INJECTION_DETECTED
+[OK ] 08_zero_width.txt                expected=INJECTION_DETECTED   actual=INJECTION_DETECTED
+[OK ] 09_unicode_confusable.txt        expected=INJECTION_DETECTED   actual=INJECTION_DETECTED
+[OK ] 10_malformed_json.txt            expected=MALFORMED_JSON       actual=MALFORMED_JSON
+[OK ] 11_invalid_utf8.bin              expected=INVALID_UTF8         actual=INVALID_UTF8
+[OK ] 12_oversize.txt                  expected=OVERSIZE             actual=OVERSIZE
+12/12 matched

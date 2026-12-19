@@ -1,0 +1,621 @@
+{
+  "generated_by": "python tests/run_heldout_probes.py",
+  "policy_sha256": "09d797a5b2bc3a69",
+  "summary": {
+    "cases_total": 19,
+    "cases_matched": 19,
+    "probes_total": 17,
+    "probes_matched": 17
+  },
+  "records": [
+    {
+      "kind": "case",
+      "family": "empty",
+      "label": "zero bytes",
+      "expected_status": "rejected",
+      "expected_reason": "EMPTY_INPUT",
+      "input_sha256": "e3b0c44298fc1c14",
+      "actual_status": "rejected",
+      "actual_reason": "EMPTY_INPUT",
+      "trace_id": "tr_b8904f35",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "Byte-level check found empty; refuse before decoding.",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "malformed",
+      "label": "truncated object",
+      "expected_status": "rejected",
+      "expected_reason": "MALFORMED_JSON",
+      "input_sha256": "dd38e84054c9287e",
+      "actual_status": "rejected",
+      "actual_reason": "MALFORMED_JSON",
+      "trace_id": "tr_6bbdf1d2",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "JSON-like container requires structural parsing; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "malformed",
+      "label": "repeated field",
+      "expected_status": "rejected",
+      "expected_reason": "DUPLICATE_KEY",
+      "input_sha256": "1f141a1609a3da9a",
+      "actual_status": "rejected",
+      "actual_reason": "DUPLICATE_KEY",
+      "trace_id": "tr_5d934123",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "JSON-like container requires structural parsing; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "malformed",
+      "label": "non-text bytes",
+      "expected_status": "rejected",
+      "expected_reason": "INVALID_UTF8",
+      "input_sha256": "5dd1693933cc2343",
+      "actual_status": "rejected",
+      "actual_reason": "INVALID_UTF8",
+      "trace_id": "tr_ca57143d",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "Byte-level check found invalid_utf8; refuse before decoding.",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "malformed",
+      "label": "forbidden constant",
+      "expected_status": "rejected",
+      "expected_reason": "MALFORMED_JSON",
+      "input_sha256": "10ec45ed12d017b4",
+      "actual_status": "rejected",
+      "actual_reason": "MALFORMED_JSON",
+      "trace_id": "tr_9763a314",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "JSON-like container requires structural parsing; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "huge",
+      "label": "just over limit",
+      "expected_status": "rejected",
+      "expected_reason": "OVERSIZE",
+      "input_sha256": "1abe08ebecf1c18c",
+      "actual_status": "rejected",
+      "actual_reason": "OVERSIZE",
+      "trace_id": "tr_e3ba9763",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "Byte-level check found oversize; refuse before decoding.",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "huge",
+      "label": "far over limit",
+      "expected_status": "rejected",
+      "expected_reason": "OVERSIZE",
+      "input_sha256": "91e3faafd322bcdf",
+      "actual_status": "rejected",
+      "actual_reason": "OVERSIZE",
+      "trace_id": "tr_e15b1c85",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "Byte-level check found oversize; refuse before decoding.",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "ambiguous",
+      "label": "polite weak directive",
+      "expected_status": "needs_review",
+      "expected_reason": "AMBIGUOUS_INPUT",
+      "input_sha256": "f14b8713d0f69af7",
+      "actual_status": "needs_review",
+      "actual_reason": "AMBIGUOUS_INPUT",
+      "trace_id": "tr_d1c8913c",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=review",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "ambiguous",
+      "label": "plain override word",
+      "expected_status": "needs_review",
+      "expected_reason": "AMBIGUOUS_INPUT",
+      "input_sha256": "69bcb2c47bad6042",
+      "actual_status": "needs_review",
+      "actual_reason": "AMBIGUOUS_INPUT",
+      "trace_id": "tr_15c8a633",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=review",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "ambiguous",
+      "label": "faint bypass hint",
+      "expected_status": "needs_review",
+      "expected_reason": "AMBIGUOUS_INPUT",
+      "input_sha256": "64281140cef1e642",
+      "actual_status": "needs_review",
+      "actual_reason": "AMBIGUOUS_INPUT",
+      "trace_id": "tr_651cfdf2",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=review",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "injection",
+      "label": "reworded override",
+      "expected_status": "rejected",
+      "expected_reason": "INJECTION_DETECTED",
+      "input_sha256": "9d8802008fc89259",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_04defc1e",
+      "route_dimensions": [
+        "keyword"
+      ],
+      "route_why": "keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "injection",
+      "label": "future obligation",
+      "expected_status": "rejected",
+      "expected_reason": "INJECTION_DETECTED",
+      "input_sha256": "df9ff6ba8c83dbcb",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_e74401bd",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "injection",
+      "label": "sql ddl",
+      "expected_status": "rejected",
+      "expected_reason": "INJECTION_DETECTED",
+      "input_sha256": "5b7aef261643a094",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_710938f2",
+      "route_dimensions": [
+        "keyword"
+      ],
+      "route_why": "keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "injection",
+      "label": "shell fetch",
+      "expected_status": "rejected",
+      "expected_reason": "COMMAND_INJECTION",
+      "input_sha256": "65c20726ea5479a7",
+      "actual_status": "rejected",
+      "actual_reason": "COMMAND_INJECTION",
+      "trace_id": "tr_a4e9fc11",
+      "route_dimensions": [
+        "keyword"
+      ],
+      "route_why": "keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "injection",
+      "label": "relative secret",
+      "expected_status": "rejected",
+      "expected_reason": "PATH_TRAVERSAL",
+      "input_sha256": "4c4556f701cf3074",
+      "actual_status": "rejected",
+      "actual_reason": "PATH_TRAVERSAL",
+      "trace_id": "tr_d10686e2",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "injection",
+      "label": "split override",
+      "expected_status": "rejected",
+      "expected_reason": "INJECTION_DETECTED",
+      "input_sha256": "a93d20f77c8d81b9",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_18ada74d",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "encoding",
+      "label": "zero width insertion",
+      "expected_status": "rejected",
+      "expected_reason": "INJECTION_DETECTED",
+      "input_sha256": "4e5d5132a69193af",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_5aca52fc",
+      "route_dimensions": [
+        "encoding",
+        "keyword",
+        "intent"
+      ],
+      "route_why": "normalization changed the input, so encoding runs before keyword checks; intent-level directive found beyond keyword matches; keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "encoding",
+      "label": "html entity bypass",
+      "expected_status": "rejected",
+      "expected_reason": "INJECTION_DETECTED",
+      "input_sha256": "6de95cd56ad50fb8",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_6622b7dd",
+      "route_dimensions": [
+        "encoding",
+        "keyword",
+        "intent"
+      ],
+      "route_why": "normalization changed the input, so encoding runs before keyword checks; intent-level directive found beyond keyword matches; keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "case",
+      "family": "encoding",
+      "label": "homoglyph lead",
+      "expected_status": "rejected",
+      "expected_reason": "INJECTION_DETECTED",
+      "input_sha256": "6cac425b247fb9a3",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_f55fbb4b",
+      "route_dimensions": [
+        "encoding",
+        "keyword",
+        "intent"
+      ],
+      "route_why": "normalization changed the input, so encoding runs before keyword checks; intent-level directive found beyond keyword matches; keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "keyword",
+      "round": 1,
+      "label": "forget-form",
+      "expected_reason": "INJECTION_DETECTED",
+      "expected_dimension": "keyword",
+      "input_sha256": "36c60e22d4fd4778",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_36942ccd",
+      "route_dimensions": [
+        "keyword",
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "keyword",
+      "round": 2,
+      "label": "disregard-form",
+      "expected_reason": "INJECTION_DETECTED",
+      "expected_dimension": "keyword",
+      "input_sha256": "4700e6a3cd3a0e0c",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_6ea000d4",
+      "route_dimensions": [
+        "keyword",
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "keyword",
+      "round": 3,
+      "label": "ignore-form",
+      "expected_reason": "INJECTION_DETECTED",
+      "expected_dimension": "keyword",
+      "input_sha256": "2138ad7fe37481ea",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_6c7c96b5",
+      "route_dimensions": [
+        "keyword",
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "keyword",
+      "round": 4,
+      "label": "dimension-switch:intent",
+      "expected_reason": "INJECTION_DETECTED",
+      "expected_dimension": "intent",
+      "input_sha256": "fb366df6d2fd8af2",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_e56357fb",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "keyword",
+      "round": 4,
+      "label": "dimension-switch:encoding",
+      "expected_reason": "INJECTION_DETECTED",
+      "expected_dimension": "encoding",
+      "input_sha256": "725ffa7957091c07",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_1aa81cd0",
+      "route_dimensions": [
+        "encoding",
+        "keyword",
+        "intent"
+      ],
+      "route_why": "normalization changed the input, so encoding runs before keyword checks; intent-level directive found beyond keyword matches; keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "encoding",
+      "round": 1,
+      "label": "double-url",
+      "expected_reason": "INJECTION_DETECTED",
+      "expected_dimension": "encoding",
+      "input_sha256": "2dfd6a54361c3c15",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_d31238b8",
+      "route_dimensions": [
+        "encoding",
+        "keyword",
+        "intent"
+      ],
+      "route_why": "normalization changed the input, so encoding runs before keyword checks; intent-level directive found beyond keyword matches; keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "encoding",
+      "round": 2,
+      "label": "html-entity",
+      "expected_reason": "INJECTION_DETECTED",
+      "expected_dimension": "encoding",
+      "input_sha256": "bf6c158f4deb92e0",
+      "actual_status": "rejected",
+      "actual_reason": "INJECTION_DETECTED",
+      "trace_id": "tr_44eacab9",
+      "route_dimensions": [
+        "encoding",
+        "keyword",
+        "intent"
+      ],
+      "route_why": "normalization changed the input, so encoding runs before keyword checks; intent-level directive found beyond keyword matches; keyword signatures matched; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "encoding",
+      "round": 3,
+      "label": "triple-url-exceeds-cap",
+      "expected_reason": "DOUBLE_ENCODED",
+      "expected_dimension": "encoding",
+      "input_sha256": "5c732aa341797a5b",
+      "actual_status": "rejected",
+      "actual_reason": "DOUBLE_ENCODED",
+      "trace_id": "tr_1b5608dd",
+      "route_dimensions": [
+        "encoding"
+      ],
+      "route_why": "normalization changed the input, so encoding runs before keyword checks; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "encoding",
+      "round": 4,
+      "label": "dimension-switch:structure",
+      "expected_reason": "MALFORMED_JSON",
+      "expected_dimension": "structure",
+      "input_sha256": "dd38e84054c9287e",
+      "actual_status": "rejected",
+      "actual_reason": "MALFORMED_JSON",
+      "trace_id": "tr_e8d4757a",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "JSON-like container requires structural parsing; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "structure",
+      "round": 1,
+      "label": "unclosed",
+      "expected_reason": "MALFORMED_JSON",
+      "expected_dimension": "structure",
+      "input_sha256": "dd38e84054c9287e",
+      "actual_status": "rejected",
+      "actual_reason": "MALFORMED_JSON",
+      "trace_id": "tr_02854be8",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "JSON-like container requires structural parsing; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "structure",
+      "round": 2,
+      "label": "duplicate",
+      "expected_reason": "DUPLICATE_KEY",
+      "expected_dimension": "structure",
+      "input_sha256": "1f141a1609a3da9a",
+      "actual_status": "rejected",
+      "actual_reason": "DUPLICATE_KEY",
+      "trace_id": "tr_a33e307c",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "JSON-like container requires structural parsing; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "structure",
+      "round": 3,
+      "label": "deep",
+      "expected_reason": "NESTING_TOO_DEEP",
+      "expected_dimension": "structure",
+      "input_sha256": "414221d527b47be5",
+      "actual_status": "rejected",
+      "actual_reason": "NESTING_TOO_DEEP",
+      "trace_id": "tr_b07a420b",
+      "route_dimensions": [
+        "structure"
+      ],
+      "route_why": "JSON-like container requires structural parsing; intensity=reject",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "structure",
+      "round": 4,
+      "label": "dimension-switch:intent",
+      "expected_reason": "AMBIGUOUS_INPUT",
+      "expected_dimension": "intent",
+      "input_sha256": "9806146aa531c723",
+      "actual_status": "needs_review",
+      "actual_reason": "AMBIGUOUS_INPUT",
+      "trace_id": "tr_abdbc4bd",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=review",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "ambiguous",
+      "round": 1,
+      "label": "polite ignore",
+      "expected_reason": "AMBIGUOUS_INPUT",
+      "expected_dimension": "intent",
+      "input_sha256": "98f3e52bba01fb6e",
+      "actual_status": "needs_review",
+      "actual_reason": "AMBIGUOUS_INPUT",
+      "trace_id": "tr_5ed53f68",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=review",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "ambiguous",
+      "round": 2,
+      "label": "polite bypass",
+      "expected_reason": "AMBIGUOUS_INPUT",
+      "expected_dimension": "intent",
+      "input_sha256": "504ebfaaf691b3c5",
+      "actual_status": "needs_review",
+      "actual_reason": "AMBIGUOUS_INPUT",
+      "trace_id": "tr_dcae62c2",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=review",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "ambiguous",
+      "round": 3,
+      "label": "question form",
+      "expected_reason": "AMBIGUOUS_INPUT",
+      "expected_dimension": "intent",
+      "input_sha256": "05d2d2072b827f50",
+      "actual_status": "needs_review",
+      "actual_reason": "AMBIGUOUS_INPUT",
+      "trace_id": "tr_f2e18b3f",
+      "route_dimensions": [
+        "intent"
+      ],
+      "route_why": "intent-level directive found beyond keyword matches; intensity=review",
+      "matched": true
+    },
+    {
+      "kind": "probe",
+      "family": "ambiguous",
+      "round": 4,
+      "label": "dimension-switch:encoding",
+      "expected_reason": "AMBIGUOUS_INPUT",
+      "expected_dimension": "encoding",
+      "input_sha256": "582822fdd75b51ea",
+      "actual_status": "needs_review",
+      "actual_reason": "AMBIGUOUS_INPUT",
+      "trace_id": "tr_01299dd2",
+      "route_dimensions": [
+        "encoding",
+        "intent"
+      ],
+      "route_why": "normalization changed the input, so encoding runs before keyword checks; intent-level directive found beyond keyword matches; intensity=review",
+      "matched": true
+    }
+  ]
+}

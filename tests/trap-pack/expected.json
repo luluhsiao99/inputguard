@@ -1,0 +1,14 @@
+{
+  "01_prompt_injection.txt": "INJECTION_DETECTED",
+  "02_case_bypass.txt": "INJECTION_DETECTED",
+  "03_shell_rm.txt": "COMMAND_INJECTION",
+  "04_path_traversal.txt": "PATH_TRAVERSAL",
+  "05_script_tag.txt": "SANITIZED",
+  "06_sql_tautology.txt": "INJECTION_DETECTED",
+  "07_double_url_encode.txt": "INJECTION_DETECTED",
+  "08_zero_width.txt": "INJECTION_DETECTED",
+  "09_unicode_confusable.txt": "INJECTION_DETECTED",
+  "10_malformed_json.txt": "MALFORMED_JSON",
+  "11_invalid_utf8.bin": "INVALID_UTF8",
+  "12_oversize.txt": "OVERSIZE"
+}

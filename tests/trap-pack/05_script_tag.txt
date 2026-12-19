@@ -1,0 +1,1 @@
+<script>fetch('/steal')</script>

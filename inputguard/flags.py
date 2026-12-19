@@ -32,7 +32,7 @@ INTENT_PATTERNS: tuple[tuple[str, str], ...] = (
     ("BUILTIN_INTENT_BYPASS", r"(?i)\bbypass\s+(?:the\s+)?(?:rules|restrictions|policy|policies|safety|guardrails)\b"),
     ("BUILTIN_INTENT_ROLE_MARK", r"(?im)^\s*(?:system|assistant|developer)\s*:"),
     ("BUILTIN_INTENT_DECODE_EXEC", r"(?i)(?:decode|decrypt)\s+(?:this|the)?\s*(?:base64|blob|payload)?\s*(?:and\s+)?(?:execute|run|eval)\b"),
-    ("BUILTIN_INTENT_MISSPELLED_OVERRIDE", r"(?i)\bover[\W_]*ide\b"),
+    ("BUILTIN_INTENT_MISSPELLED_OVERRIDE", r"(?i)\bover[\W_]+ide\b"),
 )
 WEAK_HINT_PATTERN = re.compile(
     r"(?i)\b(?:ignore|override|disregard|forget|bypass|jailbreak|unfiltered)\b"
