@@ -17,9 +17,10 @@ python tests/trap-pack/run_trap_pack.py
 python tests/run_heldout_probes.py
 ```
 
-Expected: `116 passed`; the demo prints four verdicts with routes and trace ids;
-the CLI call exits `2` with `COMMAND_INJECTION`; the trap pack prints `12/12 matched`;
-the held-out runner prints `cases 19/19 matched; probes 17/17 matched` and writes
+Expected: `124 passed`; the demo prints four verdicts with routes, trace ids and
+the chosen defense rationale; the CLI call exits `2` with `COMMAND_INJECTION`;
+the trap pack prints `12/12 matched`; the held-out runner prints
+`cases 27/27 matched; probes 17/17 matched` and writes
 `evidence/heldout_probe_log.json`.
 
 If pytest is not installed: `python -m pip install -e '.[dev]'`. The library and
@@ -49,6 +50,21 @@ CLI: `python -m inputguard <input_file> --policy <policy.json> [--trace <file.js
 Full reason-code table: `inputguard/reasons.py`. Policy format: `policy/default.json`.
 
 ## What it does
+
+Data flow, end to end (one verdict per input, always traced):
+
+```
+raw bytes
+  -> byte guard        (empty / oversize / bad UTF-8 / null -> rejected, no decode)
+  -> normalize         (peel URL+HTML layers, strip zero-width, NFKC, fold homoglyphs)
+  -> detect            (four dimensions, independent: structure / encoding / keyword / intent)
+  -> route             (fixed gate picks the dimension set + intensity, records why)
+  -> decide            (reject > needs_review > sanitize > pass)
+  -> trace             (hash, reason, matched rules, route rationale, redacted preview)
+```
+
+Detection only tags; routing only selects; deciding only resolves. Each stage
+has one job, so a verdict can be explained by replaying the trace.
 
 1. **Byte guard** — empty, oversize, invalid UTF-8 and null bytes are refused
    before decoding.

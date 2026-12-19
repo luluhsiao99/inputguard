@@ -28,6 +28,9 @@ def main() -> int:
               f"rules={','.join(verdict.matched_rules) or '-'} "
               f"route={'+'.join(verdict.route['dimensions'])} "
               f"trace_id={verdict.trace_id}")
+        # Show the reasoning, not just the boolean: the same why is what the
+        # trace records under defense_route, so the demo is explainable live.
+        print(f"         why: {verdict.route['why']}")
     return 0
 
 
