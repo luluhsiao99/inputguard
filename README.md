@@ -41,7 +41,7 @@ CLI: `python -m inputguard <input_file> --policy <policy.json> [--trace <file.js
 |---|---|---|
 | `pass` | accepted, no changes | 0 |
 | `sanitized` | unsafe fragment removed, visible verdict | 0 |
-| `needs_review` | weak/conflicting signals, no confident decision | 2 |
+| `needs_review` | weak/conflicting signals — evidence insufficient: never a silent pass, escalated to human review | 2 |
 | `rejected` | explicit reason code, never a silent pass | 2 (kill switch: 3) |
 | bad policy / usage | no input processed | 1 |
 | internal error | caught, refused, traced | 4 |
