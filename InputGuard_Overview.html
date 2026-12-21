@@ -58,6 +58,21 @@
     color: var(--text);
   }
 
+  .callout {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+  .callout strong { color: var(--text); }
+  .callout .mark { color: var(--red); }
+  .callout.good { border-left-color: var(--green); }
+  .callout.good .mark { color: var(--green); }
+
   .benefit {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -216,6 +231,9 @@
         </ul>
       </div>
     </div>
+    <div class="callout">
+      <span class="mark">▍</span> <strong>What does a "silent pass" actually cost?</strong> It is not an error message or a log line — it is a chain of consequences that plays out past review: a prompt injection can make a customer-facing assistant leak what it should not, or act on the attacker's instructions; an SQL tautology can pull an entire table; a path traversal can read a file it was never meant to reach. The common thread: <strong>the system looks completely normal — no error, no alert — while the damage keeps happening</strong>. That is what makes it so dangerous: the way it "succeeds" is by not being noticed, <strong>and by the time you see it, it is often too late</strong>.
+    </div>
   </section>
 
   <section>
@@ -286,6 +304,9 @@ $ python demo.py                     <span class="g"># four verdicts + routes + 
 $ python tests/trap-pack/run_trap_pack.py       <span class="g"># 12/12 matched</span>
 $ python tests/run_heldout_probes.py           <span class="g"># 27/27 cases · 17/17 probes</span></pre>
     <p>The held-out set is self-written in different words on purpose: a validator that merely memorised the public examples would miss them. This is the discipline evidence for the Precision track.</p>
+    <div class="callout good">
+      <span class="mark">▍</span> <strong>Those numbers are what stop the silent pass.</strong> Every one of the 27/27 held-out cases, the 17/17 held-out probes, and the 12/12 trap-pack entries stands for an attack that would otherwise have slipped through unnoticed and caused real damage — and each is now blocked, explained, and audited. In other words, the validation result answers more than "can it block attacks": it shows <strong>the most dangerous, least visible attacks are turned from "a quiet incident that would have happened" into "a visible, replayable, auditable event"</strong>. That is what this program actually saves you from.
+    </div>
   </section>
 
   <section>
