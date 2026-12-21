@@ -3,6 +3,11 @@
 **Track:** Precision — Code Olympics Winter Championship 2026
 **Runtime:** Python 3.10+, standard library only. `pytest` is a dev-only dependency.
 
+> **Why it matters:** the most dangerous bad input is not the one that crashes
+> your app — it is the one that passes silently. InputGuard catches what a
+> blacklist misses and tells you *why*, so nobody has to guess whether the
+> system is safe.
+
 ---
 
 ## Judges: start here

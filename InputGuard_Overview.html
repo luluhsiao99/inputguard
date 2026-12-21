@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InputGuard — Overview</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --red: #f85149;
+    --amber: #d29922;
+    --purple: #bc8cff;
+    --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+  .kicker { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: .5px; }
+  h1 { font-size: 30px; font-weight: 600; margin: 8px 0 6px; }
+  .sub { color: var(--muted); font-size: 15px; }
+  .tags { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    font-family: var(--mono); font-size: 12px;
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 12px; color: var(--muted); background: var(--panel-2);
+  }
+  .tag.hl { color: var(--accent); border-color: var(--accent); }
+
+  section { margin-bottom: 40px; }
+  h2 { font-size: 20px; font-weight: 600; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h2 .n { color: var(--accent); font-family: var(--mono); font-size: 15px; margin-right: 8px; }
+  p { color: var(--muted); margin-bottom: 12px; }
+  strong { color: var(--text); }
+
+  .lead {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .benefit {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .benefit h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+  .benefit .who { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .5px; }
+  .benefit p { font-size: 14px; margin-bottom: 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot.g { background: var(--green); }
+  .dot.r { background: var(--red); }
+  .dot.a { background: var(--amber); }
+  .dot.p { background: var(--purple); }
+
+  .before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  .before-after .box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .before-after .lbl { font-family: var(--mono); font-size: 12px; margin-bottom: 10px; letter-spacing: .5px; }
+  .before-after .lbl.before { color: var(--red); }
+  .before-after .lbl.after { color: var(--green); }
+  .before-after ul { list-style: none; }
+  .before-after li { font-size: 13.5px; color: var(--muted); padding: 6px 0 6px 20px; position: relative; }
+  .before-after li::before { content: "—"; position: absolute; left: 0; color: var(--muted); }
+  .before-after .after li::before { content: "✓"; color: var(--green); }
+
+  .pipeline {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    font-family: var(--mono); font-size: 13px; margin: 16px 0;
+  }
+  .pipe-step {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; text-align: center;
+  }
+  .pipe-step .d { color: var(--text); }
+  .pipe-step .w { color: var(--muted); font-size: 11px; display: block; }
+  .pipe-arrow { color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px;
+  }
+  .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .card p { font-size: 13px; margin-bottom: 0; }
+
+  .verdict-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 13px; margin: 12px 0; }
+  .verdict-table th, .verdict-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .verdict-table th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .verdict-table td:first-child { color: var(--accent); }
+  .exit { color: var(--muted); }
+
+  pre {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px 18px; overflow-x: auto;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.7; margin: 12px 0;
+  }
+  pre .c { color: var(--muted); }
+  pre .g { color: var(--green); }
+  pre .r { color: var(--red); }
+  pre .a { color: var(--amber); }
+  pre .p { color: var(--purple); }
+
+  .metrics { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; }
+  .metric {
+    flex: 1; min-width: 150px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 10px; padding: 18px; text-align: center;
+  }
+  .metric .num { font-size: 28px; font-weight: 600; font-family: var(--mono); color: var(--green); }
+  .metric .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  blockquote {
+    border-left: 3px solid var(--border); padding: 8px 16px;
+    margin: 12px 0; color: var(--muted); font-style: italic;
+  }
+
+  .links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  a.btn {
+    font-family: var(--mono); font-size: 13px; text-decoration: none;
+    color: var(--accent); border: 1px solid var(--accent);
+    border-radius: 8px; padding: 10px 18px;
+  }
+  a.btn:hover { background: var(--panel-2); }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Code Olympics Winter Championship 2026 · Precision track</div>
+    <h1>InputGuard</h1>
+    <div class="sub">catch the attack that passes silently — before it reaches your users or your system</div>
+    <div class="tags">
+      <span class="tag hl">Precision</span>
+      <span class="tag">Python 3.10+</span>
+      <span class="tag">stdlib only</span>
+      <span class="tag">deterministic</span>
+    </div>
+  </header>
+
+  <section>
+    <p class="lead">
+      The most dangerous bad input is not the one that crashes your app — it is the
+      one that <strong>gets through without a trace</strong>. InputGuard catches what
+      other validators let pass, and it tells you exactly why, so nobody has to guess
+      whether the system is safe.
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="n">01</span>What it does for you</h2>
+    <p>The impact, in plain terms — who this helps and how.</p>
+
+    <div class="benefit">
+      <h3><span class="dot r"></span>Stops silent attacks that slip past a blacklist</h3>
+      <div class="who">for developers & security teams</div>
+      <p>Prompt injection, SQL tautology, path traversal, shell commands — attackers rephrase these to dodge keyword filters. InputGuard checks <strong>structure, encoding, and intent</strong>, not just words, so a reworded attack still gets caught.</p>
+    </div>
+
+    <div class="benefit">
+      <h3><span class="dot g"></span>Turns a black-box "yes/no" into a reason you can act on</h3>
+      <div class="who">for anyone debugging an incident</div>
+      <p>Every decision returns <strong>which rule matched, which defense dimension fired, and why that route was chosen</strong>. When something is blocked, you see why — no more "it rejected it, but I don't know what it saw."</p>
+    </div>
+
+    <div class="benefit">
+      <h3><span class="dot a"></span>Never lets a bad input pass quietly</h3>
+      <div class="who">for systems where a false pass is worse than a crash</div>
+      <p>Fail-loud by design: an input is either accepted, cleaned (and reported), escalated for review, or rejected with a reason. There is no path that swallows an attack silently.</p>
+    </div>
+
+    <div class="benefit">
+      <h3><span class="dot p"></span>Reproducible, so you can trust the result</h3>
+      <div class="who">for teams that need determinism, not vibes</div>
+      <p>The same input under the same policy always takes the same route. No randomness, no runtime model guessing — verdicts are stable and auditable across runs and environments.</p>
+    </div>
+
+    <div class="before-after">
+      <div class="box">
+        <div class="lbl before">WITHOUT INPUTGUARD</div>
+        <ul>
+          <li>blacklist misses a reworded attack</li>
+          <li>blocked — but nobody knows why</li>
+          <li>bad input may pass silently</li>
+          <li>results vary, hard to reproduce</li>
+        </ul>
+      </div>
+      <div class="box">
+        <div class="lbl after">WITH INPUTGUARD</div>
+        <ul>
+          <li>cross-dimension checks catch reworded attacks</li>
+          <li>every verdict explains its reason</li>
+          <li>fail-loud — nothing passes silently</li>
+          <li>deterministic, reproducible, auditable</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">02</span>How it delivers that</h2>
+    <p>One verdict per input, always traced. Each stage has exactly one job, so any verdict can be replayed and explained end to end.</p>
+    <div class="pipeline">
+      <div class="pipe-step"><span class="d">raw bytes</span><span class="w">input</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="d">byte guard</span><span class="w">empty / oversize / utf-8</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="d">normalize</span><span class="w">peel layers · nfkc</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="d">detect</span><span class="w">4 dimensions</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="d">route</span><span class="w">records why</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="d">decide</span><span class="w">verdict</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="d">trace</span><span class="w">hash + rationale</span></div>
+    </div>
+    <p>Four independent detection dimensions cross-check the same payload:</p>
+    <div class="grid">
+      <div class="card"><h3><span class="dot p"></span>Structure</h3><p>JSON parse, duplicate keys, depth, schema, paths, markup.</p></div>
+      <div class="card"><h3><span class="dot p"></span>Encoding</h3><p>Layer depth, zero-width characters, confusable / homoglyph folding.</p></div>
+      <div class="card"><h3><span class="dot p"></span>Keyword</h3><p>Policy regex families for known injection patterns.</p></div>
+      <div class="card"><h3><span class="dot p"></span>Intent</h3><p>Directives phrased without the blacklisted words — generalises, doesn't memorise.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">03</span>Verdicts</h2>
+    <p>No hostile input is ever silently passed, crashed on, or quietly cleaned. Every outcome carries an explicit reason code and exit code.</p>
+    <table class="verdict-table">
+      <tr><th>Status</th><th>Meaning</th><th>Exit</th></tr>
+      <tr><td>pass</td><td>accepted, no changes</td><td class="exit">0</td></tr>
+      <tr><td>sanitized</td><td>unsafe fragment removed, visible verdict</td><td class="exit">0</td></tr>
+      <tr><td>needs_review</td><td>weak signals — escalated, never a silent pass</td><td class="exit">2</td></tr>
+      <tr><td>rejected</td><td>explicit reason code</td><td class="exit">2 / 3</td></tr>
+      <tr><td>internal error</td><td>caught, refused, traced</td><td class="exit">4</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">04</span>Why it can be trusted</h2>
+    <p>Determinism is what makes the promise real. The router contains no model call, no randomness, and no per-run learning — the same bytes under the same policy always take the same route, and it writes its reason into <span style="font-family:var(--mono);color:var(--accent)">trace.defense_route.why</span>. This is deliberately different from runtime LLM reasoning, which would make Precision verdicts non-deterministic.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">05</span>Innovation</h2>
+    <blockquote>
+      "An approach the judges did not expect, or a familiar problem solved in a better way."
+      <br><span style="font-size:12px">— official definition, codeolympics.com/winter-2026 (scoring item 4)</span>
+    </blockquote>
+    <p>Validation is a familiar problem usually solved with a blacklist and a boolean. InputGuard solves it as an <strong>explainable validator</strong> — which is exactly what makes the benefits above real: a verdict you can read is a verdict you can act on.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">06</span>Evidence, reproducible in one command</h2>
+    <div class="metrics">
+      <div class="metric"><div class="num">124</div><div class="lbl">pytest passed</div></div>
+      <div class="metric"><div class="num">12/12</div><div class="lbl">trap pack matched</div></div>
+      <div class="metric"><div class="num">27/27</div><div class="lbl">held-out cases</div></div>
+      <div class="metric"><div class="num">17/17</div><div class="lbl">held-out probes</div></div>
+    </div>
+    <pre><span class="c"># from a clean checkout — no network, no service</span>
+$ python -m pytest -q                <span class="g"># 124 passed</span>
+$ python demo.py                     <span class="g"># four verdicts + routes + rationale</span>
+$ python tests/trap-pack/run_trap_pack.py       <span class="g"># 12/12 matched</span>
+$ python tests/run_heldout_probes.py           <span class="g"># 27/27 cases · 17/17 probes</span></pre>
+    <p>The held-out set is self-written in different words on purpose: a validator that merely memorised the public examples would miss them. This is the discipline evidence for the Precision track.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">07</span>Edge cases</h2>
+    <p><strong>Covered by assertions</strong>: empty, invalid UTF-8, oversize, null byte, malformed JSON, duplicate keys, NaN / Infinity, depth boundary, instruction-override variants, shell injection, SQL tautology and DDL, path traversal, script tags, event handlers, type confusion, kill switch, invalid policies, trace uniqueness / redaction, CLI exit codes.</p>
+    <p><strong>Declared out of scope</strong> (not tested, not claimed): arbitrary user-defined schemas beyond the six declared types, semantic intent beyond fixed directive patterns, hot-reloading policy, network I/O, non-UTF-8 content other than rejection.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">08</span>Run it</h2>
+    <div class="links">
+      <a class="btn" href="https://github.com/luluhsiao99/inputguard">GitHub repository</a>
+      <a class="btn" href="#top">Back to top</a>
+    </div>
+  </section>
+
+  <footer>
+    InputGuard · Precision track · Code Olympics Winter Championship 2026<br>
+    Python 3.10+, standard library only · pytest is dev-only · built with WorkBuddy (Claude-based agent)
+  </footer>
+
+</div>
+</body>
+</html>
